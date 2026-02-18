@@ -9,4 +9,5 @@ python-dotenv
 pypdf
 pymupdf
 streamlit
+streamlit-extras
 requests
