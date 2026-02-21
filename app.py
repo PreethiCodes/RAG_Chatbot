@@ -6,50 +6,77 @@ BACKEND_URL = "http://127.0.0.1:8000"
 
 # Page Configuration
 st.set_page_config(
-    page_title="RAG PDF Chatbot",
+    page_title="RAG Chatbot",
     page_icon="📄",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# Custom CSS for better styling
+# Custom CSS for a pleasant, professional color theme
 st.markdown("""
 <style>
+    :root{
+        --bg: #f6f8fb;
+        --card: #ffffff;
+        --muted: #eef2f7;
+        --accent-start: #0f172a; /* deep navy */
+        --accent-end: #2563eb;   /* royal blue */
+        --accent: #06b6d4;       /* cyan/teal */
+        --text: #0b2545;
+    }
+
+    body, .main, .block-container {
+        background: var(--bg) !important;
+        color: var(--text) !important;
+    }
+
     .main-header {
         text-align: center;
-        padding: 20px 0;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 24px 0;
+        background: linear-gradient(135deg, var(--accent-start) 0%, var(--accent-end) 100%);
         color: white;
-        border-radius: 10px;
+        border-radius: 12px;
         margin-bottom: 30px;
+        box-shadow: 0 6px 18px rgba(11,37,69,0.12);
     }
+
     .section-container {
-        background: #f8f9fa;
+        background: var(--card);
         padding: 20px;
         border-radius: 10px;
         margin-bottom: 20px;
-        border-left: 4px solid #667eea;
+        border-left: 6px solid var(--accent-end);
+        box-shadow: 0 4px 10px rgba(11,37,69,0.04);
     }
+
     .answer-container {
-        background: #e8f4f8;
+        background: linear-gradient(180deg, #eef9fb 0%, #ffffff 100%);
         padding: 20px;
         border-radius: 10px;
-        border-left: 4px solid #0088cc;
+        border-left: 6px solid var(--accent);
         margin-top: 20px;
+        box-shadow: 0 4px 14px rgba(6,182,212,0.08);
     }
+
     .stButton > button {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, var(--accent-end) 0%, var(--accent) 100%);
         color: white;
         border: none;
-        border-radius: 5px;
-        padding: 10px 30px;
+        border-radius: 8px;
+        padding: 10px 28px;
         font-size: 16px;
-        font-weight: bold;
-        transition: all 0.3s ease;
+        font-weight: 600;
+        box-shadow: 0 6px 18px rgba(37,99,235,0.18);
+        transition: transform .18s ease, box-shadow .18s ease;
     }
+
     .stButton > button:hover {
-        transform: scale(1.05);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 30px rgba(37,99,235,0.22);
     }
+
+    h1, h2, h3 { color: var(--text); margin: 0 0 8px 0; }
+
 </style>
 """, unsafe_allow_html=True)
 
