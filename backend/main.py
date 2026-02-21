@@ -3,7 +3,7 @@ from pydantic import BaseModel
 import os
 
 from backend.rag_pipeline import get_answer
-from backend.upload_pdf import ingest_pdf   # we’ll create this
+from backend.upload_documents import ingest_document
 
 app = FastAPI()
 
@@ -20,11 +20,15 @@ class QueryRequest(BaseModel):
 
 
 # ------------------------
-# Upload PDF Endpoint
+# Upload Document Endpoint (PDF, PPT, Images, Text)
 # ------------------------
 @app.post("/upload")
-async def upload_pdf(file: UploadFile = File(...)):
-    result = ingest_pdf(file)
+async def upload_document(file: UploadFile = File(...)):
+    """
+    Upload and ingest documents.
+    Supports: PDF, PPTX (PowerPoint), Images (JPG, PNG, etc.), Text files (TXT, MD, DOC, DOCX)
+    """
+    result = ingest_document(file)
     return result
 
 

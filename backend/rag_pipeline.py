@@ -4,16 +4,45 @@ from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
+from langchain_core.runnables import RunnableLambda
 
-from backend.vector_store import get_retriever
+from backend.vector_store import get_vectorstore
 
 # Load environment variables
 load_dotenv()
 
 # -------------------------
-# 1️⃣ Get retriever from vector_store
+# 1️⃣ Create a lazy retriever that gets documents at query time
 # -------------------------
-retriever = get_retriever()
+def get_context(query: str):
+    """Retrieve context documents for a query."""
+    try:
+        vectorstore = get_vectorstore()
+        
+        # Get all documents to check if DB is populated
+        try:
+            all_docs = vectorstore.get()
+            print(f"Total documents in DB: {len(all_docs.get('ids', []))}")
+        except:
+            pass
+        
+        retriever = vectorstore.as_retriever(search_kwargs={"k": 12})
+        docs = retriever.invoke(query)
+        
+        print(f"Retrieved {len(docs)} documents for query: {query}")
+        
+        if not docs:
+            return "[No documents found - database may be empty or query doesn't match content]"
+        
+        # Format docs as context string
+        context = "\n\n---\n\n".join([doc.page_content for doc in docs])
+        print(f"Context length: {len(context)} characters")
+        return context
+    except Exception as e:
+        print(f"Error in get_context: {e}")
+        import traceback
+        traceback.print_exc()
+        return f"[Error retrieving documents: {str(e)}]"
 
 # -------------------------
 # 2️⃣ Initialize Groq LLM
@@ -27,9 +56,8 @@ llm = ChatGroq(
 # 3️⃣ Prompt Template
 # -------------------------
 prompt = ChatPromptTemplate.from_template("""
-You are an assistant for question-answering tasks.
-Use the following retrieved context to answer the question.
-If you don't know the answer, say you don't know.
+You are a helpful assistant that answers questions about the provided document.
+Use the context to provide accurate answers. If you cannot find relevant information in the context, say so clearly.
 
 Context:
 {context}
@@ -37,14 +65,13 @@ Context:
 Question:
 {question}
 
-Answer:
-""")
+Answer:""")
 
 # -------------------------
 # 4️⃣ RAG Chain
 # -------------------------
 rag_chain = (
-    {"context": retriever, "question": RunnablePassthrough()}
+    {"context": RunnableLambda(get_context), "question": RunnablePassthrough()}
     | prompt
     | llm
 )

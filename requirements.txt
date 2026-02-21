@@ -11,3 +11,10 @@ pymupdf
 streamlit
 streamlit-extras
 requests
+python-pptx
+pillow
+pytesseract
+paddleocr
+pdf2image
+pdfminer.six
+pdfplumber 
